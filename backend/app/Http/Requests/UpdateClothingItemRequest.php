@@ -12,7 +12,7 @@ class UpdateClothingItemRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +23,10 @@ class UpdateClothingItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name' => 'sometimes|required|string|max:255',
+            'image' => 'sometimes|required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'color_id' => 'sometimes|required|exists:colors,id',
+            'category_id' => 'sometimes|required|exists:categories,id',
         ];
     }
 }
