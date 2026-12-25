@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('outfit_items', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('outfit_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('clothing_item_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
     }
