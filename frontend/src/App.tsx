@@ -1,122 +1,95 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import "./App.css";
+import { useEffect, useState } from "react";
+import api from "./api";
+import Register from "./components/Register";
+import Login from "./components/Login";
+import Logout from "./components/Logout";
+import Navbar from "./components/Navbar";
+import UploadClothes from "./components/UploadClothes";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [activePage, setActivePage] = useState("dashboard");
+
+  useEffect(() => {
+    api.get("/api/user")
+      .then(response => setUser(response.data))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+  },
+   []);
+
+  if (loading) {
+    return <p>Betöltés...</p>;
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div>
+      {user ? (
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+          <Navbar
+            activePage={activePage}
+            setActivePage={setActivePage}
+          />
+          <main>
+            {activePage === "dashboard" && (
+              <div className="dashboard">
+                <div className="dashboard-header">
+                  <div>
+                    <p className="subtitle">YOUR PERSONAL SPACE</p>
+                    <h1>Welcome back, {user.name}.</h1>
+                    <p>Everything you need to build your style.</p>
+                  </div>
 
-      <div className="ticks"></div>
+                  <Logout onLogout={() => setUser(null)} />
+                </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+                <div className="dashboard-stats">
+                  <div className="stat-card">
+                    <p>MY CLOTHES</p>
+                    <h2>0</h2>
+                  </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+                  <div className="stat-card">
+                    <p>MY OUTFITS</p>
+                    <h2>0</h2>
+                  </div>
+
+                  <div className="stat-card">
+                    <p>FAVORITES</p>
+                    <h2>0</h2>
+                  </div>
+                </div>
+
+                <div className="dashboard-section">
+                  <h2>Your wardrobe starts here.</h2>
+                  <p>Add your clothes and start creating outfits.</p>
+                </div>
+              </div>
+            )}
+
+            {activePage === "wardrobe" && <UploadClothes />}
+            {activePage === "outfits" && <h1>My Outfits</h1>}
+            {activePage === "generator" && <h1>Outfit Generator</h1>}
+          </main>
+        </div>
+      ) : (
+        <main>
+          <h1>LOCKR.</h1>
+          <p>Your wardrobe. Your style.</p>
+
+          <Register onRegister={() => {
+            api.get("/api/user").then(response => setUser(response.data));
+          }} />
+
+          <Login onLogin={() => {
+            api.get("/api/user").then(response => setUser(response.data));
+          }} />
+        </main>
+      )}
+    </div>
+  );
 }
 
-export default App
+export default App;
